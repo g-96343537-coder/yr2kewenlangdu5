@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我爱我的家</title>
+<style>
+  body {
+    font-family: "楷体", "KaiTi", sans-serif;
+    background: url('https://png.pngtree.com/background/20230412/original/pngtree-cartoon-house-building-house-trees-picture-image_2395321.jpg') center/cover no-repeat fixed;
+    padding: 20px;
+    font-size: 32px;
+    line-height: 1.9;
+    color: #000;
+  }
+  #container {
+    background: rgba(255,255,255,0.85);
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 900px;
+    margin: auto;
+  }
+  .sentence {
+    padding: 14px 20px;
+    margin: 14px 0;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: transform 0.45s ease, opacity 0.45s ease, background 0.3s;
+  }
+  .sentence.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .sentence.active {
+    background: #ffe6ef;
+    transform: scale(1.05);
+  }
+  #controls {
+    margin-top: 30px;
+    display: flex;
+    gap: 20px;
+  }
+  button {
+    font-size: 30px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #ff9bb6;
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+  button:hover { background: #ff82a3; }
+  #imageBox {
+    text-align: center;
+    margin: 25px 0;
+  }
+  #imageBox img {
+    max-width: 80%;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  #pagination {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div id="container">
+<h1>我爱我的家</h1>
+<div id="imageBox">
+  </div>
+<div id="content"></div>
+<div id="controls">
+  <button onclick="playAuto()">自动播放</button>
+  <button onclick="stopAuto()">停止播放</button>
+</div>
+<div id="pagination">
+  <button onclick="prevPage()">上一页</button>
+  <button onclick="nextPage()">下一页</button>
+</div>
+</div>
+
+<script>
+const textArray = [
+  "家是什么？",
+  "家，是一盏灯、一个房间、一张舒适的床。",
+  "有了灯，不再害怕夜晚没有星星和月亮。",
+  "有了房间，不再担心风吹雨打。",
+  "有了床，累了，困了，可以睡上甜甜的觉。",
+  "家是什么？",
+  "家，是一轮太阳。",
+  "爸爸妈妈欢乐的笑容，合成温暖的阳光。"
+];
+
+let page = 0;
+const pageSize = 4;
+let autoIndex = 0;
+let autoPlayTimer = null;
+
+function renderPage() {
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+  autoIndex = 0;
+
+  const slice = textArray.slice(page * pageSize, (page + 1) * pageSize);
+  slice.forEach((sentence, idx) => {
+    const div = document.createElement("div");
+    div.className = "sentence";
+    div.textContent = sentence;
+    div.onclick = () => readSentence(div, sentence);
+    content.appendChild(div);
+
+    // 延迟显示动画
+    setTimeout(() => {
+      div.classList.add('show');
+    }, 120 * idx);
+  });
+}
+
+function readSentence(div, sentence) {
+  document.querySelectorAll('.sentence').forEach(s => s.classList.remove('active'));
+  div.classList.add('active');
+  const utter = new SpeechSynthesisUtterance(sentence);
+  utter.lang = "zh-CN";
+  speechSynthesis.speak(utter);
+}
+
+function playAuto() {
+  stopAuto();
+  autoPlayTimer = setInterval(() => {
+    const items = document.querySelectorAll('.sentence');
+    if (autoIndex >= items.length) {
+      nextPage();
+      return;
+    }
+    readSentence(items[autoIndex], items[autoIndex].textContent);
+    autoIndex++;
+  }, 3000);
+}
+
+function stopAuto() {
+  clearInterval(autoPlayTimer);
+  autoPlayTimer = null;
+  autoIndex = 0;
+}
+
+function nextPage() {
+  if ((page + 1) * pageSize < textArray.length) page++;
+  renderPage();
+}
+
+function prevPage() {
+  if (page > 0) page--;
+  renderPage();
+}
+
+renderPage();
+</script>
+
+</body>
+</html>
